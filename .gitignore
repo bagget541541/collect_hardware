@@ -1,0 +1,16 @@
+# API 配置（含密钥）
+qa_config_qwen.json
+
+# 用户数据
+硬件选型资料库.xlsx
+
+# 运行时生成
+_folder_history.json
+_scanned_files.json
+_run_debug.log
+__pycache__/
+*.pyc
+
+# IDE / 工具辅助文件
+.codegraph/
+提取失败

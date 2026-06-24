@@ -1,0 +1,12 @@
+{
+  "provider": "qwen",
+  "qwen_api_key": "sk-你的API-Key",
+  "models": [
+    "qwen3.7-max",
+    "qwen3.7-plus",
+    "qwen-plus",
+    "qwen-turbo"
+  ],
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "output_dir": "_cards"
+}
