@@ -17,6 +17,7 @@ XLSX_PATH = BASE_DIR / "硬件选型资料库.xlsx"
 CONFIG_PATH = BASE_DIR / "qa_config_qwen.json"
 HISTORY_PATH = BASE_DIR / "_folder_history.json"
 SCANNED_CACHE_PATH = BASE_DIR / "_scanned_files.json"
+DEAD_MODELS_PATH = BASE_DIR / "_dead_models.json"
 
 XLSX_HEADERS = [
     "设备类别", "型号", "厂商", "关键参数摘要", "接口/协议",
@@ -247,6 +248,31 @@ def mark_file_scanned(cache, filepath, records_count=0, result='ok'):
         'records_count': records_count,
         'result': result,
     }
+
+
+# ─── 模型黑名单持久化 ────────────────────────────────
+def load_dead_models():
+    """加载持久化的模型黑名单"""
+    if not DEAD_MODELS_PATH.exists():
+        return set()
+    try:
+        with open(DEAD_MODELS_PATH, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        return set(data.get('dead_models', []))
+    except (json.JSONDecodeError, Exception):
+        return set()
+
+
+def save_dead_models(dead_set):
+    """持久化保存模型黑名单"""
+    try:
+        with open(DEAD_MODELS_PATH, 'w', encoding='utf-8') as f:
+            json.dump({'dead_models': sorted(dead_set),
+                       'last_updated': datetime.now().strftime('%Y-%m-%d %H:%M:%S')},
+                      f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).info(f"保存模型黑名单失败: {e}")
 
 
 # ─── 路径导入 ───────────────────────────────────────────

@@ -7,6 +7,7 @@ qa_config_qwen.json
 # 运行时生成
 _folder_history.json
 _scanned_files.json
+_dead_models.json
 _run_debug.log
 __pycache__/
 *.pyc

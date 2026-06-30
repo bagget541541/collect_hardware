@@ -10,6 +10,7 @@ from datetime import datetime
 from openai import OpenAI
 
 from .extractors import build_llm_input_text
+from .repository import load_dead_models, save_dead_models
 
 # ─── System Prompt ──────────────────────────────────────
 SYSTEM_PROMPT = """你是一个硬件选型信息提取助手。
@@ -86,7 +87,7 @@ NON_HARDWARE_CATEGORIES = {
 
 
 # ─── 可重试错误判断 ──────────────────────────────────
-_DEAD_MODELS = set()  # 会话级模型黑名单：额度不足/无权限的模型，后续调用直接跳过
+_DEAD_MODELS = load_dead_models()  # 持久化模型黑名单：额度不足/无权限的模型，后续调用直接跳过
 
 
 def _is_retryable(exc):
@@ -132,10 +133,12 @@ def call_llm(config, system_prompt, user_content, max_retries=3):
                 if any(kw in msg for kw in ('arrearage', 'quota', 'insufficient', 'rate limit exceeded', 'exhausted')):
                     print(f"     -> [{model}] 额度不足，自动切换到下一个模型")
                     _DEAD_MODELS.add(model)
+                    save_dead_models(_DEAD_MODELS)
                     break
                 if 'does not exist' in msg or 'access' in msg or 'not found' in msg:
                     print(f"     -> [{model}] 无访问权限，自动切换到下一个模型")
                     _DEAD_MODELS.add(model)
+                    save_dead_models(_DEAD_MODELS)
                     break
                 if attempt < max_retries - 1 and _is_retryable(e):
                     wait = 2 ** attempt
